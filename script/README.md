@@ -1,19 +1,20 @@
-# Data and analysis scripts
+# Script directory
 
-Python utilities and analysis notebooks live here. Shell launchers live in
-`run/`. Run Python commands from the repository root after installing the
-environment and package described in the root README.
+Run commands from the repository root so relative `data/`, `result/`, and
+`other/` paths resolve consistently.
 
-The supplied Enamine CSV is already a matched building-block dataset, so it can
-be used as input to the embedding step:
+| Directory | Purpose |
+| --- | --- |
+| `preprocess/` | Building-block preparation, synthetic-tree generation, skeleton analysis, and GNN dataset preparation |
+| `train/` | GNN, recognizer, and reinforcement-learning training entry points |
+| `generate/` | Reconstruction, MCMC, genetic search, listeners, and cluster launchers |
+| `evaluate/` | Target prediction, similarity analysis, ranking metrics, and baseline evaluation |
+| `utilities/` | Cache cleanup, artifact migration, test launchers, and CSV export helpers |
+| `notebooks/` | Exploratory and historical Jupyter notebooks |
 
-```bash
-python script/02-compute-embeddings.py \
-    --building-blocks-file data/assets/building-blocks/enamine_us_matched.csv \
-    --output-file data/assets/building-blocks/enamine_us_emb_fp_256.npy \
-    --featurization-fct fp_256
-```
+The numbered preprocessing stages remain ordered `00` through `07`; legacy
+evaluation stages remain ordered `20` through `23`.
 
-The numbered `00` through `07` utilities cover extraction, filtering, embedding,
-synthetic tree generation, and training-data preparation. See `INSTRUCTIONS.md`
-and the root README for the complete pipeline and required reaction assets.
+For Imperial HX2, submit `train/hx2-condition-interaction.slurm`; see
+[`other/docs/hpc/HX2.md`](../other/docs/hpc/HX2.md) for required inputs and the
+environment contract.
