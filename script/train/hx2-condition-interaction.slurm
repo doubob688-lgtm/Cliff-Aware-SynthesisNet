@@ -1,0 +1,37 @@
+#!/bin/bash
+#SBATCH --job-name=cliff-condition
+#SBATCH --time=02:00:00
+#SBATCH --nodes=1
+#SBATCH --ntasks-per-node=1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --partition=small
+#SBATCH --output=%x-%j.out
+
+set -euo pipefail
+
+PROJECT_ROOT="${SLURM_SUBMIT_DIR:-$PWD}"
+PYTHON_BIN="${PYTHON_BIN:-python}"
+: "${BASELINE_DIR:?Set BASELINE_DIR to a directory containing z_tree.npy and summary.json}"
+
+cd "$PROJECT_ROOT"
+export PYTHONPATH="$PROJECT_ROOT/other/src:$PROJECT_ROOT/other"
+export OMP_NUM_THREADS="${SLURM_CPUS_PER_TASK:-4}"
+export MKL_NUM_THREADS="$OMP_NUM_THREADS"
+export OPENBLAS_NUM_THREADS="$OMP_NUM_THREADS"
+
+"$PYTHON_BIN" script/preprocess/make-benchmark-splits.py \
+    --output data/benchmark/doyle
+
+for fold in 0 1 2; do
+    "$PYTHON_BIN" script/train/train-condition-interaction.py \
+        --fold-dir "data/benchmark/doyle/fold_${fold}" \
+        --baseline-dir "$BASELINE_DIR" \
+        --output "result/condition_interaction/fold_${fold}" \
+        --epochs 200 \
+        --hidden-width 128 \
+        --dropout 0.1 \
+        --learning-rate 0.001 \
+        --weight-decay 0.0001 \
+        --seed 0
+done

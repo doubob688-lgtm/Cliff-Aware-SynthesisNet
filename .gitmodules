@@ -1,6 +1,6 @@
 [submodule "retro_star"]
-	path = retro_star
+	path = other/retro_star
 	url = https://github.com/binghong-ml/retro_star
 [submodule "Single-Player-MCTS"]
-	path = Single-Player-MCTS
+	path = other/Single-Player-MCTS
 	url = https://github.com/FelixOpolka/Single-Player-MCTS.git

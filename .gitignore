@@ -1,7 +1,8 @@
 # === custom ===
 
-figures/syntrees/
-results/
+other/figures/syntrees/
+result/*
+!result/.gitkeep
 checkpoints/
 oracle/
 logs/
@@ -93,6 +94,7 @@ cover/
 
 # Django stuff:
 *.log
+cliff-condition-*.out
 local_settings.py
 db.sqlite3
 db.sqlite3-journal
@@ -105,7 +107,7 @@ instance/
 .scrapy
 
 # Sphinx documentation
-docs/_build/
+other/docs/_build/
 
 # PyBuilder
 .pybuilder/
@@ -131,7 +133,7 @@ target/
 #   Similar to Pipfile.lock, it is generally recommended to include poetry.lock in version control.
 #   This is especially recommended for binary packages to ensure reproducibility, and is more
 #   commonly ignored for libraries.
-#   https://python-poetry.org/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
+#   https://python-poetry.org/other/docs/basic-usage/#commit-your-poetrylock-file-to-version-control
 #poetry.lock
 
 # pdm

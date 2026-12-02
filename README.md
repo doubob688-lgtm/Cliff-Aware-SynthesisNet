@@ -44,12 +44,22 @@ them, then extracting the skeletons present among them.
 ### Environment
 
 ```bash
-conda env create -f environment.yml
-source activate synthesisnet
-pip install -e .
+conda env create -f environment.yaml
+conda activate cliffsyn
 ```
 
+### Repository layout
+
+- `data/`: source datasets and generated data artifacts
+- `params/`: parameter-estimation experiments and fixtures
+- `result/`: generated checkpoints, reports, and visualizations
+- `script/`: command-line workflows grouped by stage; see [`script/README.md`](script/README.md)
+- `other/`: source packages, tests, documentation, configuration, and legacy components
+
 ### Data
+
+Condition-ranking benchmark splits are generated as scaffold-disjoint
+train/benchmark/test folds; see [`data/benchmark/README.md`](data/benchmark/README.md).
 
 Go to Enmaine's [catalog](https://enamine.net/building-blocks/building-blocks-catalog)
 to obtain the building blocks. We used the "Building Blocks, US Stock" data. You need to
@@ -61,7 +71,7 @@ The reaction templates (from Hartenfeller-Button) are in data/assets/hb.txt.
 1) Extract SMILES from the .sdf file from enamine.net.
 
 ```bash
-python scripts/00-extract-smiles-from-sdf.py \
+python script/preprocess/00-extract-smiles-from-sdf.py \
     --input-file="data/assets/building-blocks/enamine-us.sdf" \
     --output-file="data/assets/building-blocks/enamine-us-smiles.csv.gz"
 ``````
@@ -69,7 +79,7 @@ python scripts/00-extract-smiles-from-sdf.py \
 2) Filter building blocks.
 
 ```bash
-python scripts/01-filter-building-blocks.py \
+python script/preprocess/01-filter-building-blocks.py \
     --building-blocks-file "data/assets/building-blocks/enamine-us-smiles.csv.gz" \
     --rxn-templates-file "data/assets/reaction-templates/hb.txt" \
     --output-bblock-file "data/assets/building-blocks/enamine_us_matched.csv" \
@@ -79,7 +89,7 @@ python scripts/01-filter-building-blocks.py \
 3) Embed building blocks.
 
 ```bash
-python scripts/02-compute-embeddings.py \
+python script/preprocess/02-compute-embeddings.py \
     --building-blocks-file "data/assets/building-blocks/enamine_us_matched.csv" \
     --output-file "data/assets/building-blocks/enamine_us_emb_fp_256.npy" \
     --featurization-fct "fp_256"
@@ -96,30 +106,30 @@ export EMBEDDINGS_KNN_FILE=data/assets/building-blocks/enamine_us_emb_fp_256.npy
 
 Sample 600000 synthetic trees.
 ```bash
-python scripts/03-generate-syntrees.py --building-blocks-file $BUILDING_BLOCKS_FILE --rxn-templates-file $RXN_TEMPLATE_FILE --output-file "data/pre-process/syntrees/synthetic-trees.json.gz" --number-syntrees "600000"
+python script/preprocess/03-generate-syntrees.py --building-blocks-file $BUILDING_BLOCKS_FILE --rxn-templates-file $RXN_TEMPLATE_FILE --output-file "data/pre-process/syntrees/synthetic-trees.json.gz" --number-syntrees "600000"
 ```
 
 Filter to only those that produce chemically valid molecules and are pass a QED
 threshold. You can customize with additional filters.
 
 ```bash
-python scripts/04-filter-syntrees.py --input-file "data/pre-process/syntrees/synthetic-trees.json.gz" --output-file "data/pre-process/syntrees/synthetic-trees-filtered.json.gz" --verbose
+python script/preprocess/04-filter-syntrees.py --input-file "data/pre-process/syntrees/synthetic-trees.json.gz" --output-file "data/pre-process/syntrees/synthetic-trees-filtered.json.gz" --verbose
 ```
 
 Split into training, valid, test sets.
 
 ```bash
-python scripts/05-split-syntrees.py --input-file "data/pre-process/syntrees/synthetic-trees-filtered.json.gz" --output-dir "data/pre-process/syntrees/" --verbose
+python script/preprocess/05-split-syntrees.py --input-file "data/pre-process/syntrees/synthetic-trees-filtered.json.gz" --output-dir "data/pre-process/syntrees/" --verbose
 ```
 
 Extract the skeletons and perform exploratory data analysis.
 
 ```bash
-mkdir results/viz/
-python scripts/analyze-skeletons.py \
-    --skeleton-file results/viz/skeletons.pkl \
+mkdir result/viz/
+python script/preprocess/analyze-skeletons.py \
+    --skeleton-file result/viz/skeletons.pkl \
     --input-file data/pre-process/syntrees/synthetic-trees-filtered.json.gz \
-    --visualize-dir results/viz/
+    --visualize-dir result/viz/
 ```
 
 This creates a canonical numbering over skeleton classes. skeletons.pkl is a dictionary,
@@ -132,11 +142,11 @@ canonical keys the same.
 
 ```bash
 for split in {'train','valid','test'}; do
-    python scripts/analyze-skeletons.py \
-        --skeleton-file results/viz/skeletons-${split}.pkl \
+    python script/preprocess/analyze-skeletons.py \
+        --skeleton-file result/viz/skeletons-${split}.pkl \
         --input-file data/pre-process/syntrees/synthetic-trees-filtered-${split}.json.gz \
-        --visualize-dir results/viz/ \
-        --skeleton-canonical-file results/viz/skeletons.pkl
+        --visualize-dir result/viz/ \
+        --skeleton-canonical-file result/viz/skeletons.pkl
 done
 ```
 
@@ -169,18 +179,18 @@ for split in {'train','valid','test'}; do
     mkdir -p data/${dataset}_max_depth=${max_depth}_split_${split}    
 
     # Enumerate partial trees
-    python scripts/process-for-gnn.py \
+    python script/preprocess/process-for-gnn.py \
         --determine_criteria ${criteria} \
         --output-dir data/${dataset}_max_depth=${max_depth}_${split} \
         --anchor_type target \
-        --visualize-dir results/viz/ \
-        --skeleton-file results/viz/skeletons-${split}.pkl \
+        --visualize-dir result/viz/ \
+        --skeleton-file result/viz/skeletons-${split}.pkl \
         --max_depth ${max_depth} \
         --ncpu 100 \
         --num-trees-per-batch 5000
 
     # Partition each batch into individual files, so data loading becomes I/O-bound
-    python scripts/split_data.py \
+    python script/preprocess/split_data.py \
         --in-dir data/${dataset}_max_depth=${max_depth}_${split}/ \
         --out-dir data/${dataset}_max_depth=${max_depth}_split_${split}/ \
         --partition_size 1        
@@ -206,7 +216,7 @@ else # train F_R
         metric=accuracy_loss;
         loss=cross_entropy;
 fi
-python src/synnet/models/gnn.py \
+python other/src/synnet/models/gnn.py \
         --gnn-input-feats data/${dataset}_max_depth=${max_depth}_split \
         --results-log ${ckpt_dir} \
         --mol-embedder-file $EMBEDDINGS_KNN_FILE \
@@ -249,7 +259,7 @@ See our bash script for the hyperparameters. Remember to specify the surrogate m
 checkpoint directory correctly.
 
 ```bash
-./scripts/mcmc-analog.sh
+./script/generate/mcmc-analog.sh
 ``````
 
 This script assumes you have listener processes in the background to parallelize across
@@ -257,7 +267,7 @@ the batch. Each listener process can be called by running. Make sure the hyperpa
 you want to try are also specified in it.
 
 ```bash
-./scripts/mcmc-analog-listener-ccc.sh ${NUM_PROCESSES}
+./script/generate/mcmc-analog-listener-ccc.sh ${NUM_PROCESSES}
 ``````
 
 The listeners coordinate via sender-filename and receiver-filename in mcmc-analog.sh.
@@ -293,7 +303,7 @@ of oracle calls.
 
 ### Running the Genetic Algorithms
 
-The environment used for the genetic search is given in `synnet_ga.yml`. Note that for
+The environment used for the genetic search is given in `other/synnet_ga.yml`. Note that for
 the docking objectives (`7l11`, `drd3`), we
 use [`pyscreneer`](https://github.com/coleygroup/pyscreener) with vina-type software
 (installation instructions are given in the linked repository). An example command for
@@ -306,9 +316,9 @@ export OMP_NUM_THREADS=1
 
 MAX_NUM_RXNS=4
 MODEL_DIR=/ssd/msun415/surrogate # your trained surrogate models
-SKELETON_DIR=results/viz # where you stored your skeletons
+SKELETON_DIR=result/viz # where you stored your skeletons
 
-python sandbox/optimize.py \
+python other/sandbox/optimize.py \
     --seed [SEED] \
     --background_set_file ${SKELETON_DIR}/skeletons-train.pkl \
     --skeleton_set_file ${SKELETON_DIR}/skeletons-valid.pkl \

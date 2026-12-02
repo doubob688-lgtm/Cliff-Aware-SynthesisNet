@@ -13,6 +13,6 @@ alternative benchmark split sheets.
 
 `cliffnet.buchwald.download_raw()` verifies the checksum and refuses to overwrite
 an existing different file. Processed experimental route records and preference
-pairs are written separately to `results/pathway/`, without numerical yields.
+pairs are written separately to `result/pathway/`, without numerical yields.
 Yield values remain in the raw workbook and are used for auditing and deriving
 preference labels/eligibility, never as ranking features or regression targets.
