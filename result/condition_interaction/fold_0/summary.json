@@ -1,0 +1,33 @@
+{
+  "architecture": "MLP([tree, condition, tree*condition])",
+  "baseline_dir": "process/pathway",
+  "benchmark_logistic_loss": 0.46424707770347595,
+  "best_epoch": 33,
+  "encoder_frozen": true,
+  "fold_dir": "process/benchmark/doyle/fold_0",
+  "hyperparameters": {
+    "dropout": 0.1,
+    "epochs": 200,
+    "hidden_width": 128,
+    "learning_rate": 0.001,
+    "seed": 0,
+    "weight_decay": 0.0001
+  },
+  "metrics": {
+    "benchmark": {
+      "accuracy": 0.8133889161353605,
+      "pairs": 4078,
+      "roc_auc": 0.8692205221855744
+    },
+    "test": {
+      "accuracy": 0.933716915995397,
+      "pairs": 4345,
+      "roc_auc": 0.9763910630907955
+    },
+    "train": {
+      "accuracy": 0.9776147717212597,
+      "pairs": 7907,
+      "roc_auc": 0.9951484115774736
+    }
+  }
+}
