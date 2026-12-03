@@ -53,13 +53,14 @@ conda activate cliffsyn
 - `data/`: source datasets and generated data artifacts
 - `params/`: parameter-estimation experiments and fixtures
 - `result/`: generated checkpoints, reports, and visualizations
+- `process/`: generated embeddings, split data, and HPC logs
 - `script/`: command-line workflows grouped by stage; see [`script/README.md`](script/README.md)
 - `other/`: source packages, tests, documentation, configuration, and legacy components
 
 ### Data
 
 Condition-ranking benchmark splits are generated as scaffold-disjoint
-train/benchmark/test folds; see [`data/benchmark/README.md`](data/benchmark/README.md).
+train/benchmark/test folds; see [`process/README.md`](process/README.md).
 
 Go to Enmaine's [catalog](https://enamine.net/building-blocks/building-blocks-catalog)
 to obtain the building blocks. We used the "Building Blocks, US Stock" data. You need to

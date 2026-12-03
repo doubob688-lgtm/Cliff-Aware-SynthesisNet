@@ -1,19 +1,16 @@
 # Imperial HX2 submission
 
-This job trains only the chemistry-condition interaction head. It reuses frozen
-SynthesisNet tree embeddings and therefore does not request a GPU.
+This job first generates frozen tree embeddings from the published 3-RXN model,
+then trains the chemistry-condition interaction head on three scaffold folds.
 
 ## Required inputs
 
 After pulling the repository, make sure the pinned Doyle workbook is present at
 `data/raw/buchwald_hartwig/Dreher_and_Doyle_input_data.xlsx` (it is tracked).
-Also provide a baseline artifact directory containing:
-
-- `z_tree.npy`: validated `[15, 1200]` frozen 3-RXN embeddings;
-- `summary.json`: the corresponding `route_index` mapping.
-
-These two derived baseline files are intentionally not committed. Point
-`BASELINE_DIR` to their location.
+The Slurm script uses `params/checkpoints/3-RXN/ckpts.epoch=27-val_accuracy_loss=0.36.ckpt`.
+If the checkpoint is absent, it downloads the published file from Figshare and
+checks its MD5 before inference. It writes `process/pathway/z_tree.npy` and a
+matching `process/pathway/summary.json` with the `route_index` mapping.
 
 ## Required Python environment
 
@@ -26,20 +23,26 @@ Conda or suitable HX2 modules before submission. The training path requires:
 - openpyxl 3.0;
 - RDKit 2023.09;
 - PyTorch 2.1 (CPU is sufficient).
+- PyTorch Geometric 2.4, PyTorch Lightning 2.1, and the upstream tree utilities
+  listed in `environment.yaml`.
 
-For the Conda option, the repository-root `environment.yaml` installs this stack
-through pip while Conda supplies only Python and the packaging tools. Creating or
-activating it remains a user decision; the Slurm job does neither.
+The repository-root `environment.yaml` lists the inference and training stack.
+If `cliffsyn` was created before this update, make sure it has the added PyTorch
+Geometric, Lightning, and upstream utility packages before submitting. The
+Slurm job uses the Python interpreter supplied by `PYTHON_BIN`.
 
-PyTorch Geometric and Lightning are not needed when the frozen `z_tree.npy`
-cache is supplied. They are required only to regenerate SynthesisNet embeddings
-from a released GNN checkpoint.
+To generate only the cache after the checkpoint is present:
+
+```bash
+PYTHONPATH=other/src:other python script/preprocess/generate-z-tree.py \
+  --checkpoint params/checkpoints/3-RXN/ckpts.epoch=27-val_accuracy_loss=0.36.ckpt \
+  --output process/pathway
+```
 
 Confirm the chosen interpreter can import the required packages, then submit
 from the repository root:
 
 ```bash
-export BASELINE_DIR=/absolute/path/to/result/pathway
 export PYTHON_BIN=/absolute/path/to/python  # optional; defaults to python
 sbatch --export=ALL script/train/hx2-condition-interaction.slurm
 ```
@@ -51,16 +54,17 @@ squeue -u "$USER"
 scancel JOB_ID
 ```
 
-The job creates the three scaffold folds under `data/benchmark/doyle/` and writes
-one selected model and summary per fold under `result/condition_interaction/`.
-Each training run prints one final JSON line; Slurm captures these in
-`cliff-condition-JOB_ID.out`.
+The job creates `process/pathway/z_tree.npy`, the three scaffold folds under
+`process/benchmark/doyle/`, and one selected model and summary per fold under
+`result/condition_interaction/`. Slurm writes stdout and stderr to
+`process/hpc_log/cliff-condition-JOB_ID.{out,err}`. The tracked
+`process/hpc_log/.gitkeep` ensures the log directory exists before `sbatch`.
 
 ## Resource choice
 
 The ranker has a few hundred thousand parameters and trains on fewer than 20,000
 preference pairs using an in-memory frozen feature matrix. The HX2 `small`
-partition with one task, 4 CPU cores, 16 GB RAM, and a 2-hour walltime is
+partition with one task, 4 CPU cores, 16 GB RAM, and a 3-hour walltime is
 therefore deliberately conservative. A GPU/H200 allocation would be wasteful
 for this stage.
 

@@ -4,6 +4,7 @@ import argparse
 import gc
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -23,7 +24,6 @@ from synnet.utils.data_utils import Skeleton, SyntheticTree
 
 def native_tree(aryl, target):
     """A complete 4-node upstream tree; no fabricated condition building blocks."""
-    from synnet.models.gnn import PtrDataset
     templates = Path("data/assets/reaction-templates/hb.txt").read_text().splitlines()
     rxn = rdChemReactions.ReactionFromSmarts(templates[41])
     products = set()
@@ -38,7 +38,12 @@ def native_tree(aryl, target):
     skeleton = Skeleton(tree, -1)
     skeleton.reset(mask=np.arange(4))
     _, features, _ = skeleton.get_state()
-    pe = PtrDataset.positionalencoding1d(32, len(features)).numpy()
+    pe = torch.zeros(len(features), 32)
+    position = torch.arange(0, len(features)).unsqueeze(1)
+    div_term = torch.exp(torch.arange(0, 32, 2, dtype=torch.float) * -(math.log(10000.0) / 32))
+    pe[:, 0::2] = torch.sin(position.float() * div_term)
+    pe[:, 1::2] = torch.cos(position.float() * div_term)
+    pe = pe.numpy()
     return Data(x=torch.tensor(np.concatenate((features, pe), axis=1), dtype=torch.float32),
                 edge_index=torch.tensor(skeleton.bidir_edges, dtype=torch.long))
 

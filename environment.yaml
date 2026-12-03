@@ -16,4 +16,14 @@ dependencies:
       - openpyxl==3.0.10
       - rdkit==2023.9.5
       - torch==2.1.0+cpu
+      - torch-geometric==2.4.0
+      - pytorch-lightning==2.1.1
+      - scikit-learn==1.2.2
+      - scipy==1.11.2
+      - networkx==3.2.1
+      - matplotlib==3.8.0
+      - faiss-cpu==1.7.4
+      - zss==1.2.0
+      - filelock==3.19.1
+      - tqdm==4.66.1
       - -e ./other

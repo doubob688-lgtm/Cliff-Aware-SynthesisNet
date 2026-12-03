@@ -1,7 +1,7 @@
 # Script directory
 
-Run commands from the repository root so relative `data/`, `result/`, and
-`other/` paths resolve consistently.
+Run commands from the repository root so relative `data/`, `process/`,
+`result/`, and `other/` paths resolve consistently.
 
 | Directory | Purpose |
 | --- | --- |
@@ -18,3 +18,4 @@ evaluation stages remain ordered `20` through `23`.
 For Imperial HX2, submit `train/hx2-condition-interaction.slurm`; see
 [`other/docs/hpc/HX2.md`](../other/docs/hpc/HX2.md) for required inputs and the
 environment contract.
+The Slurm job runs `preprocess/generate-z-tree.py` before training.

@@ -10,7 +10,7 @@ from cliffnet.buchwald import RAW_FILE, construct_pairs, load_and_audit, route_r
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--raw-file", type=Path, default=RAW_FILE)
-    parser.add_argument("--output", type=Path, default=Path("data/benchmark/doyle"))
+    parser.add_argument("--output", type=Path, default=Path("process/benchmark/doyle"))
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--preference-gap", type=float, default=20.0)
     parser.add_argument("--cliff-gap", type=float, default=40.0)

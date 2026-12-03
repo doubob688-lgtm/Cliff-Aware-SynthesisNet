@@ -1,12 +1,16 @@
 # Benchmark splits
 
+`process/` holds generated inputs and intermediate artifacts for training.
+`process/hpc_log/` holds Slurm stdout and stderr. Final model checkpoints and
+evaluation summaries go to `result/`.
+
 Generate three scaffold-disjoint outer folds from the pinned Doyle workbook:
 
 ```bash
 PYTHONPATH=other/src python script/preprocess/make-benchmark-splits.py
 ```
 
-The command writes `data/benchmark/doyle/fold_{0,1,2}/`. Every fold contains:
+The command writes `process/benchmark/doyle/fold_{0,1,2}/`. Every fold contains:
 
 - `train/`: labeled records used to fit the condition/ranking model;
 - `benchmark/`: the former validation scaffold, used for model selection;

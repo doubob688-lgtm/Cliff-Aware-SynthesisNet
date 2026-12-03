@@ -3,6 +3,11 @@
 other/figures/syntrees/
 result/*
 !result/.gitkeep
+process/*
+!process/README.md
+!process/hpc_log/
+process/hpc_log/*
+!process/hpc_log/.gitkeep
 checkpoints/
 oracle/
 logs/
